@@ -15,6 +15,8 @@ import java.util.List;
 public class TextStripper extends PDFTextStripper {
 
     private static final String NBSP = "\u00A0";
+    private static final char OBJ_REP_CHR = '\uFFFC';
+    private static final char REP_CHR = '\uFFFD';
     private static final float AVG_HEIGHT_MULT_THRESHOLD = 6.0f;
     private static final float MAX_BLANK_FONT_SIZE = 40.0f;
     private static final float MIN_BLANK_FONT_SIZE = 2.0f;
@@ -152,7 +154,10 @@ public class TextStripper extends PDFTextStripper {
         for (int i = 0; i < s.length(); i++) {
             c = s.charAt(i);
             block = Character.UnicodeBlock.of(c);
-            printable |= !Character.isISOControl(c) && block != null && block != Character.UnicodeBlock.SPECIALS;
+            printable |= !Character.isISOControl(c) && block != null
+                && (block != Character.UnicodeBlock.SPECIALS
+                    || c == OBJ_REP_CHR
+                    || c == REP_CHR);
         }
         return printable;
     }
